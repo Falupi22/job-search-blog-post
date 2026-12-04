@@ -57,7 +57,6 @@ export const calcStats = (interviews: Interview[], general: GeneralStats) => {
             interviews: interviews.length,
             offers: general.offers,
             rejections: general.rejections,
-            avgResponseDays: general.averageResponseTimeInDays,
             responseRate: pct(companies, general.totalApplications),
             passRate: pct(interviews.filter(i => i.status === Status.Passed).length, interviews.length),
         },
