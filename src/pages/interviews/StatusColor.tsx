@@ -1,13 +1,11 @@
-import { Interview } from '../../types'
+import { ChipProps } from '@mui/material'
+import { Status } from '../../types'
 
-export const getStatusColor = (status: Interview['status']) => {
-    const colors = {
-        passed: 'success',
-        failed: 'error',
-        mismatch: 'idle',
-        match: 'success',
-        pending: 'warning',
-    }
-
-    return colors[status]
+const colors: Record<Status, ChipProps['color']> = {
+    [Status.Passed]: 'success',
+    [Status.Failed]: 'error',
+    [Status.Mismatch]: 'idle',
+    [Status.Pending]: 'warning',
 }
+
+export const getStatusColor = (status: Status): ChipProps['color'] => colors[status] ?? 'default'

@@ -1,30 +1,23 @@
-import { Box, Typography, Grid } from '@mui/material'
-import ProjectCard from './ProjectCard'
+import { Grid, Typography } from '@mui/material'
+import Seo from '../../components/common/Seo'
 import { Project } from '../../types'
+import ProjectCard from './ProjectCard'
 
-interface PortfolioProps {
-    projects: Project[]
-}
-
-const Portfolio = ({ projects }: PortfolioProps) => {
-    return (
-        <Box>
-            <Typography variant='h4' gutterBottom>
-                My Projects
-            </Typography>
-            <Typography variant='body1' paragraph>
-                Here are some of the projects I've worked on during my journey
-                as a developer.
-            </Typography>
-            <Grid container spacing={3}>
-                {projects.map(project => (
-                    <Grid item xs={12} md={6} key={project.id}>
-                        <ProjectCard project={project} />
-                    </Grid>
-                ))}
-            </Grid>
-        </Box>
-    )
-}
+const Portfolio = ({ projects }: { projects: Project[] }) => (
+    <>
+        <Seo title='Portfolio' description='Projects I built during my job search: full-stack apps, browser extensions and tools.' />
+        <Typography variant='h3' component='h1' fontWeight={800} gutterBottom>My projects</Typography>
+        <Typography variant='body1' color='text.secondary' sx={{ mb: 4 }}>
+            Some of the projects I&apos;ve worked on during my journey as a developer.
+        </Typography>
+        <Grid container spacing={3} component='ul' sx={{ listStyle: 'none', p: 0 }}>
+            {projects.map(project => (
+                <Grid item xs={12} sm={6} key={project.id} component='li'>
+                    <ProjectCard project={project} />
+                </Grid>
+            ))}
+        </Grid>
+    </>
+)
 
 export default Portfolio

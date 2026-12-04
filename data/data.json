@@ -679,26 +679,15 @@
         "githubUrl": "https://github.com/Falupi22/job-search-blog-post",
         "id": "1",
         "imageUrl": "images/jobSearch.png",
-        "technologies": [
-          "React",
-          "TypeScript",
-          "Material-UI",
-          "Firebase"
-        ],
+        "technologies": ["React", "TypeScript", "Vite", "MUI", "Recharts", "Firebase"],
         "title": "Job Search Tracker"
       },
       {
-        "description": "A basic appointment scheduler for a bike workshop.",
+        "description": "Appointment booking for a bike workshop, with a live admin calendar and instant updates on changes and cancellations.",
         "githubUrl": "https://github.com/Falupi22/trekanic",
         "id": "2",
         "imageUrl": "images/trekanic.png",
-        "technologies": [
-          "React",
-          "TypeScript",
-          "ChakraUI",
-          "Node.js",
-          "MongoDB"
-        ],
+        "technologies": ["React", "TypeScript", "Mantine", "FullCalendar", "Socket.IO", "Node.js", "Express", "MongoDB"],
         "title": "Mechanic Workshop Appointment Scheduler"
       },
       {
@@ -717,11 +706,8 @@
         "githubUrl": "https://github.com/Falupi22/wi-bye",
         "id": "4",
         "imageUrl": "images/wibye.png",
-        "technologies": [
-          "Python",
-          "TkInter"
-        ],
-        "title": "Wifi Auto Connect Service"
+        "technologies": ["Python", "PySide6 (Qt)", "Windows"],
+        "title": "Wi-Bye: Wi-Fi Auto Connect"
       },
       {
         "description": "A curated list of useful extensions for daily usage of Chrome, tailored for developers and normal users alike.",

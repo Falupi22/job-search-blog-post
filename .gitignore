@@ -25,3 +25,5 @@ dist-ssr
 
 .bolt
 .env
+public/sitemap.xml
+public/robots.txt

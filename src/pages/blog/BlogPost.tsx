@@ -1,58 +1,29 @@
-import React from 'react'
-import {
-    Card,
-    CardContent,
-    Typography,
-    Chip,
-    Box,
-    useTheme,
-} from '@mui/material'
-import { BlogPost as BlogPostType } from '../../types'
-import dayjs from 'dayjs'
-import { DATE_FORMAT } from '../../global/formats'
+import { Box, Card, CardActionArea, CardContent, Chip, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
-import { truncateContent } from "../../utils/strings"
+import { formatDate } from '../../data/normalize'
+import { excerpt, safeUrl } from '../../lib/security'
+import { BlogPost as BlogPostType } from '../../types'
 
-interface BlogPostProps {
-    post: BlogPostType
-}
-
-const BlogPost: React.FC<BlogPostProps> = ({ post }) => {
-    const theme = useTheme()
-
-    return (
-        <Card
-            component={Link}
-            to={`${new URL(window.location.href).origin}/blog/${post.id}`}
-            sx={{
-                mb: 3,
-                cursor: 'pointer',
-                ':hover': { backgroundColor: theme.palette.idle.main },
-            }}
-        >
+const BlogPost = ({ post }: { post: BlogPostType }) => (
+    <Card variant='outlined' component='article'>
+        <CardActionArea component={Link} to={`/blog/${encodeURIComponent(post.id)}`}
+            sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-start', flexDirection: { xs: 'column', sm: 'row' } }}>
+            {post.imageSrc && (
+                <Box component='img' src={safeUrl(post.imageSrc)} alt='' loading='lazy'
+                    sx={{ width: { xs: '100%', sm: 220 }, height: { xs: 160, sm: 'auto' }, objectFit: 'cover', flexShrink: 0 }} />
+            )}
             <CardContent>
-                <Typography variant='h5' gutterBottom>
-                    {post.title}
+                <Typography variant='h5' component='h2' fontWeight={700} gutterBottom>{post.title}</Typography>
+                <Typography variant='caption' color='text.secondary' component='time' dateTime={post.date} display='block' gutterBottom>
+                    {formatDate(post.date)}
                 </Typography>
-                <Typography
-                    variant='caption'
-                    color='text.secondary'
-                    display='block'
-                    gutterBottom
-                >
-                    {dayjs(post.date).format(DATE_FORMAT)}
-                </Typography>
-                <Typography variant='body1' paragraph>
-                    {truncateContent(post.content)}
-                </Typography>
+                <Typography variant='body1' color='text.secondary' paragraph>{excerpt(post.content)}</Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                    {post.tags.map(tag => (
-                        <Chip key={tag} label={tag} size='small' />
-                    ))}
+                    {post.tags.map(tag => <Chip key={tag} label={tag} size='small' />)}
                 </Box>
             </CardContent>
-        </Card>
-    )
-}
+        </CardActionArea>
+    </Card>
+)
 
 export default BlogPost

@@ -1,129 +1,50 @@
-import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    Chip,
-    DialogContentText,
-    DialogActions,
-    Button,
-    Typography,
-} from '@mui/material'
-import dayjs from 'dayjs'
-import { Box } from '@mui/material'
+import { Close } from '@mui/icons-material'
+import { Box, Chip, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography, useMediaQuery, useTheme } from '@mui/material'
+import SafeHtml from '../../components/common/SafeHtml'
+import { formatDate } from '../../data/normalize'
 import { IconWithToolTip } from '../../icons/Icons'
 import { Interview } from '../../types'
 import { getStatusColor } from './StatusColor'
-import { DATE_FORMAT } from "../../global/formats"
 
-interface InterviewDialogProps {
-    interview: Interview | null
-    open: boolean
-    close: () => void
-}
+export const InterviewDialog = ({ interview, close }: { interview: Interview | null; close: () => void }) => {
+    const fullScreen = useMediaQuery(useTheme().breakpoints.down('sm'))
+    if (!interview) return null
 
-export const InterviewDialog = ({
-    interview,
-    open,
-    close,
-}: InterviewDialogProps) => {
-    const {
-        date,
-        companyType,
-        productType,
-        position,
-        stage,
-        method,
-        status,
-        location,
-        duration,
-        interviewer,
-        summary,
-    } = interview || {}
+    const facts: [string, string][] = [
+        ['Date', `${formatDate(interview.date)}${interview.time ? `, ${interview.time}` : ''}`],
+        ['Company', interview.companyType],
+        ['Field', interview.productType.join(', ')],
+        ['Stage', interview.stage],
+        ['Method', interview.method],
+        ['Location', interview.location],
+        ['Duration', interview.duration ? `${interview.duration} min` : '—'],
+        ['Interviewer', interview.interviewer],
+    ]
 
     return (
-        <Dialog open={open} onClose={close}>
-            <DialogContent>
-                {interview && (
-                    <Box>
-                        <Box
-                            display='flex'
-                            justifyContent='flex-start'
-                            alignItems='center'
-                            width='100%'
-                            p={0}
-                        >
-                            <DialogTitle sx={{ paddingLeft: 0, flexGrow: 1 }}>
-                                Interview Details
-                            </DialogTitle>
-                            <Chip
-                                label={interview.status}
-                                color={
-                                    getStatusColor(interview.status) as
-                                        | 'default'
-                                        | 'primary'
-                                        | 'secondary'
-                                        | 'error'
-                                        | 'info'
-                                        | 'success'
-                                        | 'warning'
-                                }
-                                size='small'
-                                sx={{ marginLeft: 3 }}
-                            />
-                            <Box
-                                display='flex'
-                                justifyContent='space-between'
-                                alignItems='center'
-                                marginLeft={1}
-                            >
-                                {interview.productType.map(productType => (
-                                    <IconWithToolTip type={productType} />
-                                ))}
-                            </Box>
+        <Dialog open onClose={close} fullScreen={fullScreen} maxWidth='md' fullWidth aria-labelledby='interview-title'>
+            <DialogTitle id='interview-title' sx={{ pr: 7 }}>
+                <Stack direction='row' alignItems='center' gap={1.5} flexWrap='wrap'>
+                    {interview.position}
+                    <Chip label={interview.status} color={getStatusColor(interview.status)} size='small' sx={{ textTransform: 'capitalize' }} />
+                    <Box display='flex'>{interview.productType.map(p => <IconWithToolTip key={p} type={p} />)}</Box>
+                </Stack>
+            </DialogTitle>
+            <IconButton aria-label='Close' onClick={close} sx={{ position: 'absolute', right: 12, top: 12 }}>
+                <Close />
+            </IconButton>
+            <DialogContent dividers>
+                <Box component='dl' sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 2fr', sm: 'repeat(4, auto)' }, gap: 1, m: 0 }}>
+                    {facts.map(([label, value]) => (
+                        <Box key={label} sx={{ display: 'contents' }}>
+                            <Typography component='dt' variant='body2' color='text.secondary'>{label}</Typography>
+                            <Typography component='dd' variant='body2' sx={{ m: 0 }}>{value}</Typography>
                         </Box>
-                        <DialogContentText>
-                            <strong>Date:</strong>{' '}
-                            {dayjs(date).format(DATE_FORMAT)}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Company Type:</strong> {companyType}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Product Type:</strong>{' '}
-                            {productType?.join(', ')}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Position:</strong> {position}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Stage:</strong> {stage}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Method:</strong> {method}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Status:</strong> {status}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Location:</strong> {location}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Duration:</strong> {duration}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Interviewer:</strong> {interviewer}
-                        </DialogContentText>
-                        <DialogContentText>
-                            <strong>Summary:</strong> <Typography component="p" dangerouslySetInnerHTML={{ __html: summary ?? '' }} variant='body1'/>
-                        </DialogContentText>
-                    </Box>
-                )}
+                    ))}
+                </Box>
+                <Typography variant='h6' component='h3' sx={{ mt: 3 }}>Summary</Typography>
+                <SafeHtml html={interview.summary} sx={{ typography: 'body1', lineHeight: 1.7, '& p': { my: 0.5 } }} />
             </DialogContent>
-            <DialogActions>
-                <Button onClick={close} color='primary'>
-                    Close
-                </Button>
-            </DialogActions>
         </Dialog>
     )
 }

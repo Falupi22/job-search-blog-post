@@ -1,94 +1,75 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { ThemeProvider } from './context/ThemeContext'
-import Layout from './components/Layout'
-import Dashboard from './pages/Dashboard'
-import InterviewList from './pages/interviews/InterviewList'
-import Portfolio from './pages/portfolio/Portfolio'
-import Blog from './pages/blog/Blog'
-import About from './pages/about/About'
-import { ProductType, Stage, Status } from './types'
-import BlogPageProvider from './pages/blog/BlogPageProvider'
-import useFirebase from './firebase/useFirebase'
+import { Analytics } from '@vercel/analytics/react'
+import { lazy, useMemo } from 'react'
+import { HelmetProvider } from 'react-helmet-async'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import localData from '../data/data.json'
-import { Analytics } from "@vercel/analytics/react"
-import { Typography } from "@mui/material"
+import Layout from './components/Layout'
+import { ThemeProvider } from './context/ThemeContext'
+import { normalizeData } from './data/normalize'
+import useFirebase from './firebase/useFirebase'
+import NotFound from './pages/NotFound'
+import DataSourceBadge from './components/common/DataSourceBadge'
+
+// Each page is its own chunk, so visitors only download what they open.
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const InterviewList = lazy(() => import('./pages/interviews/InterviewList'))
+const Portfolio = lazy(() => import('./pages/portfolio/Portfolio'))
+const Blog = lazy(() => import('./pages/blog/Blog'))
+const BlogPage = lazy(() => import('./pages/blog/BlogPage'))
+const About = lazy(() => import('./pages/about/About'))
 
 function App() {
+    // Render the bundled snapshot instantly; switch to live data if/when the database answers.
     const { data, error } = useFirebase()
+    const site = useMemo(() => normalizeData(data ?? localData), [data])
 
-    const rawData = error ? localData : data;
-
-    const memoData = {
-        interviews: rawData?.interviews?.map(interview => ({
-            ...interview,
-            productType: interview.productType.map(pt => pt as ProductType),
-            status: interview.status as Status,
-            stage: interview.stage as Stage,
-            companyId: Number.parseInt(interview.companyId),
-        })),
-        blogPosts: rawData?.blogsPosts?.slice().reverse(),
-        projects: rawData?.projects,
-        general: rawData?.general,
-        about: rawData?.about,
-    }
-
-    const { interviews, blogPosts, projects, general, about } = memoData
-
-    if (import.meta.env.VITE_MAINTENANCE) {
-        return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-            <Typography variant='h3' style={{ fontFamily: 'serif', textAlign: 'center' }}>
-            Under Maintenance
-            </Typography>
-        </div>
-    }
-    
-    return (data &&
-        <ThemeProvider>
-            <BrowserRouter>
-                <Routes>
-                    <Route path='/' element={<Layout />}>
-                        <Route
-                            index
-                            element={
-                                <Dashboard
-                                    interviews={interviews}
-                                    general={general}
-                                />
-                            }
-                        />
-                        <Route
-                            path='interviews'
-                            element={<InterviewList interviews={interviews} />}
-                        />
-                        <Route
-                            path='portfolio'
-                            element={<Portfolio projects={projects} />}
-                        />
-                        <Route
-                            path='blog'
-                            element={<Blog blogPosts={blogPosts} />}
-                        />
-                        <Route
-                            path='blog/:id'
-                            element={
-                                <BlogPageProvider blogs={blogPosts?.slice()} />
-                            }
-                        />
-                        <Route
-                            path='about'
-                            element={
-                                <About
-                                    name={about?.name}
-                                    caption={about?.caption}
-                                    body={about?.body}
-                                />
-                            }
-                        />
-                    </Route>
-                </Routes>
-            </BrowserRouter>
-            <Analytics />
-        </ThemeProvider>
+    return (
+        <HelmetProvider>
+            <ThemeProvider>
+                {import.meta.env.DEV && <DataSourceBadge live={Boolean(data)} error={error} />}
+                <BrowserRouter>
+                    <Routes>
+                        <Route path='/' element={<Layout />}>
+                            <Route
+                                index
+                                element={
+                                    <Dashboard
+                                        interviews={site.interviews}
+                                        general={site.general}
+                                    />
+                                }
+                            />
+                            <Route
+                                path='interviews'
+                                element={
+                                    <InterviewList
+                                        interviews={site.interviews}
+                                    />
+                                }
+                            />
+                            <Route
+                                path='portfolio'
+                                element={<Portfolio projects={site.projects} />}
+                            />
+                            <Route
+                                path='blog'
+                                element={<Blog blogPosts={site.blogPosts} />}
+                            />
+                            <Route
+                                path='blog/:id'
+                                element={<BlogPage posts={site.blogPosts} />}
+                            />
+                            <Route
+                                path='about'
+                                element={<About {...site.about} />}
+                            />
+                            <Route path='*' element={<NotFound />} />
+                        </Route>
+                    </Routes>
+                </BrowserRouter>
+                <Analytics />
+            </ThemeProvider>
+        </HelmetProvider>
     )
 }
 

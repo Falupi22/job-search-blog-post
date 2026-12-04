@@ -1,47 +1,24 @@
-import { GitHub, LinkedIn, Facebook } from '@mui/icons-material'
-import { Box, Typography } from '@mui/material'
-import { Link } from 'react-router-dom'
-import { ReactElement } from 'react'
+import { Facebook, GitHub, LinkedIn } from '@mui/icons-material'
+import { Box, IconButton, Typography } from '@mui/material'
 
-interface ContactLinkProps {
-    href: string
-    child: ReactElement
-}
+const links = [
+    { href: 'https://github.com/falupi22', label: 'GitHub', Icon: GitHub },
+    { href: 'https://www.linkedin.com/in/tal-frumkin-402aa026a', label: 'LinkedIn', Icon: LinkedIn },
+    { href: 'https://www.facebook.com/tfrumkin/', label: 'Facebook', Icon: Facebook },
+]
 
-const props = {
-    target:'_blank' ,
-    rel: 'noopener noreferrer',
-    icon: {
-        sx: {
-            mx: 1,
-            width: 40,
-            height: 40,
-        }
-    }
-}
-
-const ContactLink = ({ href, child }: ContactLinkProps) => {
-    return (
-        <Link to={href} target={props.target} rel={props.rel}>
-            {child}
-        </Link>)
- }
-
-const ContactLinks = () => {
-    return (
-        <Box>
-            <Typography variant='body1' textAlign='center' gutterBottom>
-                Stay in touch!
-            </Typography>
-            <Box
-                sx={{ display: 'flex', justifyContent: 'center', mt: 2, mb: 4 }}
-            >
-                <ContactLink href='https://github.com/falupi22' child={<GitHub {...(props.icon)} />}/>
-                <ContactLink href='https://www.linkedin.com/in/tal-frumkin-402aa026a' child={<LinkedIn {...(props.icon)} />}/>
-                <ContactLink href='https://www.facebook.com/tfrumkin/' child={<Facebook {...(props.icon)} />}/>
-            </Box>
+const ContactLinks = () => (
+    <Box component='footer' sx={{ borderTop: 1, borderColor: 'divider', py: 4, textAlign: 'center' }}>
+        <Typography variant='body1' gutterBottom>Stay in touch!</Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+            {links.map(({ href, label, Icon }) => (
+                <IconButton key={label} component='a' href={href} target='_blank' rel='noopener noreferrer'
+                    aria-label={`${label} (opens in a new tab)`} size='large'>
+                    <Icon fontSize='large' />
+                </IconButton>
+            ))}
         </Box>
-    )
-}
+    </Box>
+)
 
 export default ContactLinks

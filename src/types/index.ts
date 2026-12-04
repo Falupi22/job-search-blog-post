@@ -35,6 +35,7 @@ export interface Interview {
     companyType: string
     productType: Array<ProductType>
     position: string
+    /** ISO date (YYYY-MM-DD), normalized from the source data */
     date: string
     stage: Stage
     method: string
@@ -63,12 +64,28 @@ export interface BlogPost {
     content: string
     date: string
     tags: string[]
+    imageSrc?: string
+    imageAlt?: string
+    imageDesc?: string
 }
 
-export interface JobSearchStats {
+export interface GeneralStats {
     totalApplications: number
     rejections: number
-    totalInterviews: number
     offers: number
-    averageResponseTime: number
+    averageResponseTimeInDays: number
+}
+
+export interface AboutInfo {
+    name: string
+    caption: string
+    body: string
+}
+
+export interface SiteData {
+    interviews: Interview[]
+    blogPosts: BlogPost[]
+    projects: Project[]
+    general: GeneralStats
+    about: AboutInfo
 }

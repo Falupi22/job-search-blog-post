@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
-import { FirebaseApp, initializeApp } from 'firebase/app'
-import { DataSnapshot, getDatabase, onValue, ref } from 'firebase/database'
+import { useEffect, useState } from 'react'
+import { initializeApp } from 'firebase/app'
+import { getDatabase, onValue, ref } from 'firebase/database'
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_API_KEY,
@@ -10,33 +10,32 @@ const firebaseConfig = {
     storageBucket: import.meta.env.VITE_STORAGE_BUCKET,
     messagingSenderId: import.meta.env.VITE_MESSAGING_SENDER_ID,
     appId: import.meta.env.VITE_APP_ID,
-    measurementId: import.meta.env.VITE_MEASUREMENT_ID
 }
 
-// Initialize Firebase
-const app: FirebaseApp = initializeApp(firebaseConfig)
+const isConfigured = Boolean(firebaseConfig.databaseURL && firebaseConfig.apiKey)
 
+/** Live data from Firebase Realtime Database (read-only for visitors; enforce that in the database rules). */
 const useFirebase = () => {
-    const [data, setData] = useState<any>(null)
-    const [loading, setLoading] = useState<boolean>(true)
-    const [error, setError] = useState<Error | null>(null)
+    const [data, setData] = useState<unknown>(null)
+    const [loading, setLoading] = useState(isConfigured)
+    const [error, setError] = useState<Error | null>(isConfigured ? null : new Error('Firebase is not configured'))
 
     useEffect(() => {
-        const dbRef = ref(getDatabase(app))
-
-        const handleData = (snapshot: DataSnapshot) => {
-            console.table(snapshot)
-
-            setData(snapshot.val())
-            setLoading(false)
-        }
-
-        const handleError = (error: Error) => {
-            setError(error)
-            setLoading(false)
-        }
-
-        onValue(dbRef, handleData, handleError)
+        if (!isConfigured) return
+        const database = getDatabase(initializeApp(firebaseConfig))
+        return onValue(
+            ref(database),
+            snapshot => {
+                setData(snapshot.val())
+                setLoading(false)
+            },
+            err => {
+                // e.g. "The Firebase database '…' has been deactivated": the site keeps showing the bundled snapshot.
+                console.warn('Live data unavailable, showing the bundled snapshot instead:', err.message)
+                setError(err)
+                setLoading(false)
+            },
+        )
     }, [])
 
     return { data, loading, error }
