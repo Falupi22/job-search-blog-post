@@ -17,9 +17,10 @@ THEMES = {
     "light": dict(sky1="#e9f0ff", sky2="#fde8f1", sun="#ffffff", glow="#ffc7dc", plane="#1d5fd0", ink="#14213d",
                   hills=["#d7e3fb", "#b9cdf6", "#8fb0ee", "#5b8be3", "#1d5fd0"], accent="#c2185b", star="#1d5fd0",
                   path="#ffffff", grain=0.07),
-    "dark": dict(sky1="#0d1530", sky2="#2a1430", sun="#ffe3ee", glow="#c2185b", plane="#9cc2ff", ink="#0a0f1f",
-                 hills=["#1c2a52", "#22366a", "#284384", "#2f55a8", "#3a6fd8"], accent="#f48fb1", star="#9cc2ff",
-                 path="#e6ecff", grain=0.09),
+    # Dark mode is a sunset: deep violet up high, warm orange at the horizon behind the sun.
+    "dark": dict(sky1="#1d1a45", sky_mid="#7a3570", sky2="#f2875a", sun="#ffe6b3", glow="#ff8a4c", plane="#cfe0ff", ink="#0a0f1f",
+                 hills=["#8a4775", "#673a6e", "#4a3066", "#312658", "#1f1d48"], accent="#f48fb1", star="#ffd9e6",
+                 path="#ffd9b8", grain=0.09),
 }
 
 
@@ -73,6 +74,9 @@ def draw(t):
     stars = "".join(f'<circle cx="{rnd.uniform(0, W):.0f}" cy="{rnd.uniform(0, 330):.0f}" r="{rnd.uniform(1, 2.6):.1f}" '
                     f'fill="{t["star"]}" opacity="{rnd.uniform(0.15, 0.5):.2f}"/>' for _ in range(60))
 
+    mid_stop = (f'<stop offset="0.28" stop-color="{t["sky_mid"]}"/><stop offset="0.55" stop-color="{t["sky2"]}"/>'
+                if "sky_mid" in t else "")
+
     hills = t["hills"]
     layers = [
         (wave(430, 26, 2.2, 0.6), hills[0]),
@@ -89,7 +93,7 @@ def draw(t):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">
 <title id="t">Paper-cut landscape: a flock of paper planes, the applications, thins out as it flies toward a glowing sun on the horizon, the job offer, while a small traveller with a backpack watches from a hill.</title>
 <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="{t["sky1"]}"/><stop offset="1" stop-color="{t["sky2"]}"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="{t["sky1"]}"/>{mid_stop}<stop offset="1" stop-color="{t["sky2"]}"/></linearGradient>
   <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{t["glow"]}" stop-opacity="0.9"/><stop offset="1" stop-color="{t["glow"]}" stop-opacity="0"/></radialGradient>
   <filter id="paper" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-6" stdDeviation="7" flood-color="#0b1530" flood-opacity="0.22"/></filter>
   <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 {t["grain"]} 0"/></filter>

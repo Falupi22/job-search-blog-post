@@ -1,4 +1,4 @@
-import { Box, Container, CssBaseline, ThemeProvider } from '@mui/material'
+import { Alert, Box, Container, CssBaseline, ThemeProvider } from '@mui/material'
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useThemeContext } from '../context/ThemeContext'
@@ -37,6 +37,9 @@ const Layout = () => {
                 <Navigation />
                 <Container component='main' id='main' ref={mainRef} tabIndex={-1} maxWidth='lg'
                     sx={{ py: { xs: 3, md: 5 }, flexGrow: 1, outline: 'none' }}>
+                    <Alert severity='warning' variant='outlined' sx={{ mb: { xs: 3, md: 4 } }}>
+                        This blog is outdated: it is no longer updated, and some of the data is missing.
+                    </Alert>
                     <Suspense fallback={<Box display='grid' minHeight='50vh' sx={{ placeItems: 'center' }} role='status'>Loading…</Box>}>
                         <Outlet />
                     </Suspense>
